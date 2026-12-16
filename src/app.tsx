@@ -17,7 +17,16 @@ import {
   type Pool,
 } from './game/engine.ts';
 import { LEVELS, type Level } from './game/levels.ts';
-import { cellName, parseMovetext, parseTags, walkthrough } from './game/notation.ts';
+import {
+  cellName,
+  numberedPlies,
+  parseMovetext,
+  parseTags,
+  plyParts,
+  walkthrough,
+  type Frame,
+  type Ply,
+} from './game/notation.ts';
 import { useBot } from './useBot.ts';
 
 const STORAGE_KEY = 'boop.v1';
@@ -106,6 +115,29 @@ function lastPlacedKind(history: GameState[], p: Player): Kind {
     if (placed?.owner === p) return placed.kind;
   }
   return 'kitten';
+}
+
+/** Which position is on show, in the record's notation, with the part of the ply on show lit. */
+function Position({ plies, frame }: { plies: Ply[]; frame: Frame }) {
+  const n = frame.ply === null ? null : numberedPlies(plies)[frame.ply];
+  return (
+    <p class="record-position" role="status">
+      <span class="record-position-text">
+        {n === null ? (
+          'Start'
+        ) : (
+          <>
+            <span class="move-number">{`${n.number}${n.ply.player === 0 ? '.' : '...'}`}</span>{' '}
+            {plyParts(n.ply).map(({ part, text }) => (
+              <span key={part} class={part === frame.part ? 'current' : undefined}>
+                {text}
+              </span>
+            ))}
+          </>
+        )}
+      </span>
+    </p>
+  );
 }
 
 function onBed(s: GameState, p: Player): Pool {
@@ -401,14 +433,18 @@ export function App() {
               >
                 ‹
               </button>
-              <button
-                type="button"
-                class="btn undo"
-                onClick={undo}
-                disabled={undoTo === null || !atLatest}
-              >
-                Undo
-              </button>
+              {narrow && !atLatest ? (
+                <Position plies={plies} frame={frames[viewing]} />
+              ) : (
+                <button
+                  type="button"
+                  class="btn undo"
+                  onClick={undo}
+                  disabled={undoTo === null || !atLatest}
+                >
+                  Undo
+                </button>
+              )}
               <button
                 type="button"
                 class="btn"

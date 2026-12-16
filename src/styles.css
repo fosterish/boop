@@ -967,6 +967,43 @@ button {
   font-size: inherit;
 }
 
+/* Stands in for Undo, which can't be used while reviewing, in exactly its space. */
+.record-position {
+  flex: 2.2;
+  min-width: 0;
+  height: 2.3rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.18);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Trimmed to the capitals to centre like the buttons; the clip is padded out so it doesn't shave
+   them. */
+.record-position-text {
+  min-width: 0;
+  margin-block: -0.3em;
+  padding: 0.3em 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+
+.record-position .move-number {
+  color: var(--ink-dim);
+}
+
+.record-position .current {
+  color: var(--brass-hi);
+}
+
 .record-tools .btn {
   height: 2.3rem;
   padding-block: 0;
