@@ -47,6 +47,7 @@ body {
   font-family: var(--serif);
   font-size: 1.08rem;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
@@ -122,8 +123,11 @@ button {
   padding: 0.5rem 1rem 2rem;
 }
 
+/* On phones --board is a little wider than the space between the margins, and shrinking to fit
+   mustn't stop when a long name line in a tray (such as "thinking…") widens the content. */
 .play {
   width: var(--board);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -476,6 +480,7 @@ button {
   /* Between the items on the name line, and between the orb and the name. */
   --name-gap: 0.55rem;
   --orb-gap: 0.55rem;
+  container: tray / inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -495,7 +500,8 @@ button {
   background: rgba(255, 228, 176, 0.075);
 }
 
-/* Only the name line is centred in the tray; a prompt hangs below it without moving it. */
+/* Only the name line is centred in the tray; a prompt or the computer's note hangs below it
+   without moving it. */
 .tray-who {
   position: relative;
   flex: 1 1 auto;
@@ -506,6 +512,7 @@ button {
   display: flex;
   align-items: baseline;
   gap: var(--name-gap);
+  min-width: 0;
   font-size: 1.13rem;
   white-space: nowrap;
 }
@@ -518,19 +525,28 @@ button {
   text-box: trim-both cap alphabetic;
 }
 
-.tray-prompt {
+.tray-prompt,
+.bot-note {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   margin: calc(var(--tray-h) * 0.1 - 0.35em) 0 0;
   padding: 0.35em 0 0.3em calc(0.85rem + var(--orb-gap));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 0.93rem;
   font-style: italic;
   color: var(--ink-dim);
+}
+
+.tray-prompt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A prompt (the computer's "Victory") takes the line over. */
+.tray-who:has(.tray-prompt) .bot-note {
+  display: none;
 }
 
 .tray-prompt.won {
@@ -607,9 +623,6 @@ button {
 .bot-note {
   display: flex;
   gap: 0.5rem;
-  font-size: 1rem;
-  font-style: italic;
-  color: var(--ink-dim);
 }
 
 .thinking::after {
@@ -639,11 +652,12 @@ button {
   }
 }
 
+/* The name line gives way (its role trails off) before the pieces get squeezed. */
 .tray-pool {
   display: flex;
+  flex-shrink: 0;
   gap: 0.35rem;
   height: 100%;
-  min-width: 0;
 }
 
 .stack {
@@ -741,19 +755,17 @@ button {
   color: var(--brass-hi);
 }
 
-@media (max-width: 520px) {
+/* Too narrow for "Computer · Hard" beside a full tray of pieces: the level says enough. */
+@container tray (max-width: 30rem) {
   .role-name:not(:only-child) {
     display: none;
   }
   .role-name + .level::before {
     content: none;
   }
-  .tray-name {
-    min-width: 0;
-  }
-  .bot-note {
-    font-size: 0.92rem;
-  }
+}
+
+@media (max-width: 520px) {
   .stack-pieces svg + svg,
   .stack.kitten .stack-pieces svg + svg {
     margin-left: calc(var(--h) * -0.87);
